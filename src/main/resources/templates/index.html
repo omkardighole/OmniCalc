@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Converter &amp; Calculators</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-shell">
+    <nav class="navbar">
+        <a class="brand" th:href="@{/}">Universal Converter</a>
+        <div class="nav-links">
+            <a class="active" th:href="@{/}">All Categories</a>
+            <a href="#calculatorsSection">Calculators</a>
+            <a th:href="@{/file-studio}">📁 File Studio</a>
+            <a th:href="@{/ai}">✨ Omni AI</a>
+            <button type="button" id="themeToggle" class="theme-toggle-btn" title="Toggle light/dark theme">🌙</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <span class="badge">Spring Boot + Thymeleaf</span>
+            <h1>Universal Converter</h1>
+            <p class="subtitle">
+                Accurate conversions across 16 unit categories and 8 practical calculators —
+                with configurable precision, rounding modes, scientific notation, and step-by-step formulas.
+            </p>
+
+            <div class="search-wrapper">
+                <input
+                    id="categorySearch"
+                    type="search"
+                    placeholder="Search converters or calculators (e.g. EMI, BMI, currency, binary, GST)..."
+                    aria-label="Search conversions and calculators">
+            </div>
+        </section>
+
+        <section id="recentSection" class="recent-section" hidden>
+            <h2 class="section-title">Recently Used</h2>
+            <div id="recentList" class="recent-chips"></div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2 class="section-title">File Studio</h2>
+            <div class="category-grid">
+                <a class="category-card searchable-card"
+                   th:href="@{/file-studio}"
+                   data-name="File Studio Image Converter JPG PNG WEBP BMP TIFF GIF Resize Compress Crop Rotate"
+                   data-desc="Upload, detect, convert, resize, compress, crop, rotate and flip images">
+                    <div class="category-icon">📁</div>
+                    <div class="category-body">
+                        <h3>OmniCalc – File Studio</h3>
+                        <p>Upload &amp; convert images (JPG, PNG, WEBP, BMP, TIFF, GIF), resize, compress, crop &amp; rotate.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section id="calculatorsSection" class="dashboard-section">
+            <h2 class="section-title">Calculators</h2>
+            <div id="calculatorGrid" class="category-grid">
+                <a
+                    class="category-card searchable-card"
+                    th:each="calc : ${calculators}"
+                    th:href="@{/calculator/{slug}(slug=${calc.slug})}"
+                    th:attr="data-name=${calc.displayName},data-desc=${calc.description},data-slug=${calc.slug}">
+                    <div class="category-icon" th:text="${calc.icon}">🏦</div>
+                    <div class="category-body">
+                        <h3 th:text="${calc.displayName}">Calculator Name</h3>
+                        <p th:text="${calc.description}">Calculator description</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2 class="section-title">Conversion Categories</h2>
+            <div id="categoryGrid" class="category-grid">
+                <a
+                    class="category-card searchable-card"
+                    th:each="cat : ${categories}"
+                    th:href="@{/converter/{slug}(slug=${cat.slug})}"
+                    th:attr="data-name=${cat.displayName},data-desc=${cat.description},data-slug=${cat.slug}">
+                    <div class="category-icon" th:text="${cat.icon}">⏱️</div>
+                    <div class="category-body">
+                        <h3 th:text="${cat.displayName}">Category Name</h3>
+                        <p th:text="${cat.description}">Category description</p>
+                    </div>
+                </a>
+            </div>
+            <p id="noSearchResults" class="empty-state" hidden>
+                No converters or calculators match your search.
+            </p>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/omni-ai :: widget}"></div>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

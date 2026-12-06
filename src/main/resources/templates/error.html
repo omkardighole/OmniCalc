@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error — Universal Converter</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-shell">
+    <nav class="navbar">
+        <a class="brand" th:href="@{/}">Universal Converter</a>
+        <div class="nav-links">
+            <a th:href="@{/}">All Categories</a>
+            <a th:href="@{/ai}">✨ Omni AI</a>
+            <button type="button" id="themeToggle" class="theme-toggle-btn" title="Toggle light/dark theme">🌙</button>
+        </div>
+    </nav>
+
+    <main class="container narrow">
+        <section class="card">
+            <span class="badge" th:text="'HTTP ' + ${statusCode}">Error</span>
+            <h1 th:text="${errorTitle}">Something went wrong</h1>
+            <p class="subtitle" th:text="${errorMessage}">An unexpected error occurred.</p>
+            <div class="action-row" style="margin-top: 1.5rem;">
+                <a class="btn-primary" th:href="@{/}">Return Home</a>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/omni-ai :: widget}"></div>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

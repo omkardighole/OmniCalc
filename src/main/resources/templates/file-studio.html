@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniCalc – File Studio</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-shell">
+    <nav class="navbar">
+        <a class="brand" th:href="@{/}">Universal Converter</a>
+        <div class="nav-links">
+            <a th:href="@{/}">All Categories</a>
+            <a th:href="@{/#calculatorsSection}">Calculators</a>
+            <a class="active" th:href="@{/file-studio}">📁 File Studio</a>
+            <a th:href="@{/ai}">✨ Omni AI</a>
+            <button type="button" id="themeToggle" class="theme-toggle-btn" title="Toggle light/dark theme">🌙</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <span class="badge">CONVERT • COMPRESS • EDIT • EXTRACT</span>
+            <h1>OmniCalc – File Studio</h1>
+            <p class="subtitle">
+                Convert images, edit &amp; merge PDFs, transform Office documents/spreadsheets/slides, bundle archives,
+                and format developer data. Temp files auto-delete after <strong th:text="${retentionMinutes}">30</strong> minutes.
+            </p>
+            <div class="search-wrapper">
+                <input id="fileStudioSearch" type="search" placeholder="Search File Studio tools (e.g. PDF merge, XLSX, WEBP, YAML, ZIP)...">
+            </div>
+            <div class="capabilities-bar">
+                <span class="cap-pill live">Pure Java: Images · PDF · Office · CSV/JSON/XML · Archives</span>
+                <span class="cap-pill" th:classappend="${capabilities.ffmpegAvailable} ? 'live' : 'offline'"
+                      th:text="${capabilities.ffmpegAvailable} ? 'FFmpeg: Available' : 'FFmpeg: Not installed (Docker ready)'">FFmpeg</span>
+                <span class="cap-pill" th:classappend="${capabilities.libreOfficeAvailable} ? 'live' : 'offline'"
+                      th:text="${capabilities.libreOfficeAvailable} ? 'LibreOffice: Available' : 'LibreOffice: Pure-Java fallback'">LibreOffice</span>
+                <span class="cap-pill" th:classappend="${capabilities.tesseractAvailable} ? 'live' : 'offline'"
+                      th:text="${capabilities.tesseractAvailable} ? 'Tesseract OCR: Available' : 'Tesseract OCR: Not installed'">Tesseract</span>
+            </div>
+        </section>
+
+        <!-- Category Overview -->
+        <section class="dashboard-section">
+            <h2 class="section-title">Studio Categories</h2>
+            <div class="category-grid" id="studioModuleGrid">
+                <button type="button" class="category-card studio-module active-module studio-tab-trigger" data-tab="convertTab"
+                        data-name="Image Converter JPG PNG WEBP BMP TIFF GIF Documents DOCX ODT RTF Spreadsheets XLSX CSV PPTX">
+                    <div class="category-icon">🔄</div>
+                    <div class="category-body">
+                        <h3>Universal File Converter <span class="status-pill live">Live</span></h3>
+                        <p>Images, PDFs, DOCX, XLSX/CSV, PPTX, Archives, plus FFmpeg Audio/Video when installed.</p>
+                    </div>
+                </button>
+                <button type="button" class="category-card studio-module studio-tab-trigger" data-tab="pdfTab"
+                        data-name="PDF Tools Merge Split Extract Remove Reorder Rotate Compress Watermark Protect Unlock OCR">
+                    <div class="category-icon">📕</div>
+                    <div class="category-body">
+                        <h3>PDF Document Studio <span class="status-pill live">Live</span></h3>
+                        <p>Merge, split, extract/remove/reorder/rotate pages, compress, watermark, protect &amp; extract.</p>
+                    </div>
+                </button>
+                <button type="button" class="category-card studio-module studio-tab-trigger" data-tab="devTab"
+                        data-name="Developer Tools JSON XML YAML CSV Markdown HTML SQL Format Minify Base64 URL">
+                    <div class="category-icon">💻</div>
+                    <div class="category-body">
+                        <h3>Data &amp; Developer Studio <span class="status-pill live">Live</span></h3>
+                        <p>JSON ↔ XML / YAML / CSV, Markdown ↔ HTML, SQL/JSON formatting, Base64 &amp; URL tools.</p>
+                    </div>
+                </button>
+                <button type="button" class="category-card studio-module studio-tab-trigger" data-tab="archiveTab"
+                        data-name="Archive Tools ZIP TAR GZIP TAR.GZ 7Z batch bundle">
+                    <div class="category-icon">🗜️</div>
+                    <div class="category-body">
+                        <h3>Archive &amp; Batch Studio <span class="status-pill live">Live</span></h3>
+                        <p>Bundle uploaded files into ZIP, TAR, TAR.GZ, or GZIP, and convert/extract archives safely.</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Shared Upload Workspace -->
+        <section class="card" id="fileStudioWorkspace">
+            <div class="studio-workspace-header">
+                <div>
+                    <h2>Workspace Files</h2>
+                    <p class="subtitle">
+                        Max <span th:text="${maxFileSizeLabel}">25 MB</span>/file · Up to <span th:text="${maxBatchFiles}">10</span> files
+                    </p>
+                </div>
+                <button type="button" id="clearStudioFilesBtn" class="btn-secondary">Clear Files</button>
+            </div>
+
+            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop files here or click to browse">
+                <div class="drop-zone-icon">📤</div>
+                <div class="drop-zone-title">Drop your files here</div>
+                <div class="drop-zone-sub">Images, PDF, DOCX, XLSX, PPTX, CSV, JSON, XML, YAML, MD, ZIP, TAR, 7Z, MP3, MP4</div>
+                <input id="fileInput" type="file" multiple hidden>
+                <button type="button" id="browseFilesBtn" class="btn-primary">Browse Files</button>
+            </div>
+
+            <div id="studioErrorBox" class="alert-error" hidden role="alert"></div>
+
+            <!-- Uploaded Files Metadata & Previews -->
+            <div id="uploadedFilesSection" class="studio-section" hidden>
+                <h3 class="section-title">Uploaded Files (<span id="uploadedCount">0</span>)</h3>
+                <div id="uploadedFilesGrid" class="uploaded-files-grid"></div>
+                <div id="spreadsheetPreviewPanel" class="table-wrapper" hidden style="margin-top: 1rem;"></div>
+            </div>
+
+            <!-- TAB 1: Universal File Converter -->
+            <div id="convertTab" class="studio-tab-panel studio-section">
+                <h3 class="section-title">Convert &amp; Optimize Uploaded Files</h3>
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label for="targetFormatSelect">Target Format</label>
+                        <select id="targetFormatSelect">
+                            <optgroup label="Images">
+                                <option value="png">PNG</option>
+                                <option value="jpg">JPG (JPEG)</option>
+                                <option value="webp">WEBP</option>
+                                <option value="bmp">BMP</option>
+                                <option value="tiff">TIFF</option>
+                                <option value="gif">GIF</option>
+                            </optgroup>
+                            <optgroup label="PDF &amp; Documents">
+                                <option value="pdf">PDF</option>
+                                <option value="docx">Word (DOCX)</option>
+                                <option value="txt">Plain Text (TXT)</option>
+                                <option value="html">HTML</option>
+                                <option value="odt">OpenDocument Text (ODT)</option>
+                                <option value="ocr">OCR Scanned Text (requires Tesseract)</option>
+                            </optgroup>
+                            <optgroup label="Spreadsheets &amp; Presentations">
+                                <option value="xlsx">Excel (XLSX)</option>
+                                <option value="xls">Excel Legacy (XLS)</option>
+                                <option value="csv">CSV</option>
+                                <option value="tsv">TSV</option>
+                                <option value="ods">OpenDocument Sheet (ODS)</option>
+                                <option value="pptx">PowerPoint (PPTX)</option>
+                            </optgroup>
+                            <optgroup label="Developer Formats">
+                                <option value="json">JSON</option>
+                                <option value="xml">XML</option>
+                                <option value="yaml">YAML</option>
+                                <option value="md">Markdown (MD)</option>
+                            </optgroup>
+                            <optgroup label="Archives">
+                                <option value="zip">ZIP</option>
+                                <option value="tar">TAR</option>
+                                <option value="tar.gz">TAR.GZ</option>
+                            </optgroup>
+                            <optgroup label="Audio &amp; Video (requires FFmpeg)">
+                                <option value="mp3">MP3 Audio</option>
+                                <option value="wav">WAV Audio</option>
+                                <option value="ogg">OGG Audio</option>
+                                <option value="flac">FLAC Audio</option>
+                                <option value="mp4">MP4 Video</option>
+                                <option value="webm">WEBM Video</option>
+                                <option value="avi">AVI Video</option>
+                                <option value="mkv">MKV Video</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="imageQuality">Quality (<span id="qualityValueLabel">85</span>%)</label>
+                        <input id="imageQuality" type="range" min="10" max="100" value="85">
+                    </div>
+                    <div class="form-group">
+                        <label for="rotateDegrees">Image Rotate</label>
+                        <select id="rotateDegrees">
+                            <option value="0">0° (None)</option>
+                            <option value="90">90° Clockwise</option>
+                            <option value="180">180°</option>
+                            <option value="270">270° Clockwise</option>
+                        </select>
+                    </div>
+                </div>
+
+                <details class="settings-panel">
+                    <summary>Advanced Options (Image Resize/Flip/Crop, Spreadsheet Sheet, Slide Range, FFmpeg Media)</summary>
+                    <div class="settings-grid">
+                        <div class="form-group">
+                            <label for="resizeWidth">Image Width (px)</label>
+                            <input id="resizeWidth" type="number" min="1" max="12000" placeholder="Original">
+                        </div>
+                        <div class="form-group">
+                            <label for="resizeHeight">Image Height (px)</label>
+                            <input id="resizeHeight" type="number" min="1" max="12000" placeholder="Original">
+                        </div>
+                        <div class="form-group">
+                            <label for="flipMode">Image Flip</label>
+                            <select id="flipMode">
+                                <option value="NONE">None</option>
+                                <option value="HORIZONTAL">Flip Horizontal</option>
+                                <option value="VERTICAL">Flip Vertical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="cropX">Crop X (px)</label>
+                            <input id="cropX" type="number" min="0" placeholder="Optional">
+                        </div>
+                        <div class="form-group">
+                            <label for="cropY">Crop Y (px)</label>
+                            <input id="cropY" type="number" min="0" placeholder="Optional">
+                        </div>
+                        <div class="form-group">
+                            <label for="cropWidth">Crop W × H (px)</label>
+                            <div class="input-row">
+                                <input id="cropWidth" type="number" min="1" placeholder="W">
+                                <input id="cropHeight" type="number" min="1" placeholder="H">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="sheetIndexInput">Worksheet Index (0-based)</label>
+                            <input id="sheetIndexInput" type="number" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="slideRangeInput">PPTX Slide Range</label>
+                            <input id="slideRangeInput" type="text" placeholder="All (or e.g. 1,3-4)">
+                        </div>
+                        <div class="form-group">
+                            <label for="mediaBitrate">Media Bitrate / Resolution</label>
+                            <div class="input-row">
+                                <input id="mediaBitrate" type="text" value="192k" placeholder="192k">
+                                <input id="mediaResolution" type="text" placeholder="1280x720">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="action-row" style="margin-top: 0.75rem;">
+                        <label class="checkbox-row" style="margin-bottom:0;">
+                            <input type="checkbox" id="maintainAspectRatio" checked>
+                            <span>Maintain image aspect ratio</span>
+                        </label>
+                        <label class="checkbox-row" style="margin-bottom:0;">
+                            <input type="checkbox" id="allSheetsCheckbox">
+                            <span>Export all Excel sheets (ZIP)</span>
+                        </label>
+                    </div>
+                </details>
+
+                <div class="action-row">
+                    <button type="button" id="convertFilesBtn" class="btn-primary">Convert Uploaded Files</button>
+                    <button type="button" id="cancelConvertBtn" class="btn-secondary" hidden>Cancel</button>
+                    <button type="button" id="downloadBatchZipBtn" class="btn-secondary" hidden>Download All Results as ZIP</button>
+                </div>
+
+                <div id="conversionProgressBox" class="progress-box" hidden>
+                    <div id="conversionProgressText">Converting...</div>
+                    <div class="progress-track">
+                        <div id="conversionProgressBar" class="progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PDF Document Studio -->
+            <div id="pdfTab" class="studio-tab-panel studio-section" hidden>
+                <h3 class="section-title">PDF Document Studio (18 Tools)</h3>
+                <div class="settings-grid">
+                    <div class="form-group">
+                        <label for="pdfOperationSelect">PDF Operation</label>
+                        <select id="pdfOperationSelect">
+                            <option value="MERGE">Merge Multiple Uploaded PDFs</option>
+                            <option value="SPLIT">Split PDF by Page Ranges (ZIP)</option>
+                            <option value="EXTRACT_PAGES">Extract Selected Pages</option>
+                            <option value="REMOVE_PAGES">Remove Selected Pages</option>
+                            <option value="REORDER_PAGES">Reorder Pages</option>
+                            <option value="ROTATE">Rotate Pages</option>
+                            <option value="COMPRESS">Compress PDF</option>
+                            <option value="PAGE_NUMBERS">Add Page Numbers</option>
+                            <option value="TEXT_WATERMARK">Add Text Watermark</option>
+                            <option value="IMAGE_WATERMARK">Add Image Watermark (uses 2nd uploaded image)</option>
+                            <option value="PROTECT">Protect PDF with Password</option>
+                            <option value="UNLOCK">Remove Password (requires valid password)</option>
+                            <option value="EXTRACT_TEXT">Extract Text (.txt)</option>
+                            <option value="EXTRACT_IMAGES">Extract Embedded Images (.zip)</option>
+                            <option value="EXTRACT_TABLES">Extract Tables (.csv)</option>
+                            <option value="ADD_BLANK_PAGES">Add Blank Pages</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfPageRange">Page Range / Order (e.g. 1,3-5)</label>
+                        <input id="pdfPageRange" type="text" placeholder="e.g. 1-2, 3-4">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfPassword">PDF Password (Protect / Unlock)</label>
+                        <input id="pdfPassword" type="password" placeholder="Enter password if locking/unlocking">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfWatermarkText">Watermark Text</label>
+                        <input id="pdfWatermarkText" type="text" placeholder="e.g. CONFIDENTIAL">
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfRotateAngle">Rotate Angle</label>
+                        <select id="pdfRotateAngle">
+                            <option value="90">90°</option>
+                            <option value="180">180°</option>
+                            <option value="270">270°</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="pdfBlankAfter">Blank Pages (After Page # / Count)</label>
+                        <div class="input-row">
+                            <input id="pdfBlankAfter" type="number" min="0" value="1" placeholder="After page">
+                            <input id="pdfBlankCount" type="number" min="1" max="20" value="1" placeholder="Count">
+                        </div>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <button type="button" id="runPdfToolBtn" class="btn-primary">Run PDF Tool</button>
+                </div>
+            </div>
+
+            <!-- TAB 3: Developer & Data Text Studio -->
+            <div id="devTab" class="studio-tab-panel studio-section" hidden>
+                <h3 class="section-title">Developer &amp; Data Converter</h3>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label for="devOperationSelect">Operation</label>
+                        <select id="devOperationSelect">
+                            <option value="JSON_TO_XML">JSON → XML</option>
+                            <option value="XML_TO_JSON">XML → JSON</option>
+                            <option value="JSON_TO_YAML">JSON → YAML</option>
+                            <option value="YAML_TO_JSON">YAML → JSON</option>
+                            <option value="JSON_TO_CSV">JSON → CSV</option>
+                            <option value="CSV_TO_JSON">CSV → JSON</option>
+                            <option value="XML_TO_CSV">XML → CSV</option>
+                            <option value="MD_TO_HTML">Markdown → HTML</option>
+                            <option value="HTML_TO_MD">HTML → Markdown</option>
+                            <option value="TXT_TO_HTML">TXT → HTML</option>
+                            <option value="HTML_TO_TXT">HTML → TXT</option>
+                            <option value="JSON_FORMAT">Format JSON</option>
+                            <option value="JSON_MINIFY">Minify JSON</option>
+                            <option value="SQL_FORMAT">Format SQL</option>
+                            <option value="BASE64_ENCODE">Base64 Encode</option>
+                            <option value="BASE64_DECODE">Base64 Decode</option>
+                            <option value="URL_ENCODE">URL Encode</option>
+                            <option value="URL_DECODE">URL Decode</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="justify-content: flex-end;">
+                        <div class="action-row">
+                            <button type="button" id="runDevTransformBtn" class="btn-primary">Transform</button>
+                            <button type="button" id="copyDevOutputBtn" class="btn-secondary">Copy Output</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label for="devInputArea">Input</label>
+                        <textarea id="devInputArea" rows="9" placeholder="Paste JSON, XML, YAML, CSV, Markdown, SQL, or text..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="devOutputArea">Output</label>
+                        <textarea id="devOutputArea" rows="9" readonly placeholder="Transformed result..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Archive & Batch Studio -->
+            <div id="archiveTab" class="studio-tab-panel studio-section" hidden>
+                <h3 class="section-title">Archive Bundler (ZIP / TAR / TAR.GZ / GZIP)</h3>
+                <p class="subtitle" style="margin-bottom: 1rem;">
+                    Bundle your uploaded files into a single archive (note: archives are containers and do not convert file formats internally).
+                </p>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label for="archiveFormatSelect">Archive Format</label>
+                        <select id="archiveFormatSelect">
+                            <option value="zip">ZIP (.zip)</option>
+                            <option value="tar">TAR (.tar)</option>
+                            <option value="tar.gz">TAR.GZ (.tar.gz)</option>
+                            <option value="gz">GZIP (.gz — first uploaded file)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="justify-content: flex-end;">
+                        <button type="button" id="createArchiveBtn" class="btn-primary">Create Archive from Uploaded Files</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Converted Output Results -->
+            <div id="conversionResultsSection" class="studio-section" hidden>
+                <h3 class="section-title">Output Results</h3>
+                <div id="conversionResultsList" class="results-list"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/omni-ai :: widget}"></div>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

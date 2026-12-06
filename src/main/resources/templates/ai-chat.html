@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni AI — Universal Converter Assistant</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-shell">
+    <nav class="navbar">
+        <a class="brand" th:href="@{/}">Universal Converter</a>
+        <div class="nav-links">
+            <a th:href="@{/}">All Categories</a>
+            <a th:href="@{/#calculatorsSection}">Calculators</a>
+            <a th:href="@{/file-studio}">📁 File Studio</a>
+            <a class="active" th:href="@{/ai}">✨ Omni AI</a>
+            <button type="button" id="themeToggle" class="theme-toggle-btn" title="Toggle light/dark theme">🌙</button>
+        </div>
+    </nav>
+
+    <main class="container narrow">
+        <section class="card omni-full-card">
+            <header class="omni-full-header">
+                <div class="omni-title-group">
+                    <span class="omni-avatar lg">✨</span>
+                    <div>
+                        <h1>Omni AI</h1>
+                        <p class="subtitle">
+                            Ask in plain English for conversions, EMI/SIP/GST/BMI/Age/Date calculations, or formula help.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" class="btn-secondary omni-clear-btn">Clear Chat</button>
+            </header>
+
+            <div class="omni-messages omni-messages-full" data-chat-feed="page"></div>
+
+            <div class="omni-suggestions" data-chat-suggestions="page"></div>
+
+            <form class="omni-input-form" data-chat-form="page">
+                <input
+                    type="text"
+                    class="omni-input"
+                    placeholder="e.g. Calculate EMI for 10 lakh at 9% for 5 years..."
+                    maxlength="1000"
+                    autocomplete="off"
+                    autofocus
+                    required>
+                <button type="submit" class="btn-primary omni-send-btn">Send</button>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minutes Converter — Universal Converter</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-shell">
+    <nav class="navbar">
+        <a class="brand" th:href="@{/}">Universal Converter</a>
+        <div class="nav-links">
+            <a th:href="@{/}">All Categories</a>
+            <a class="active" th:href="@{/minutes}">Classic Minutes</a>
+        </div>
+    </nav>
+
+    <main class="container narrow">
+        <section class="card">
+            <header class="header">
+                <span class="badge">Classic Minutes Converter</span>
+                <h1>Minutes to Years, Months &amp; Days</h1>
+                <p class="subtitle">
+                    Enter total minutes to calculate years, months, and days
+                    (1 day = 1,440 mins, 1 month = 30 days, 1 year = 365 days).
+                </p>
+            </header>
+
+            <form th:action="@{/minutes/convert}" method="post" novalidate>
+                <div class="form-group">
+                    <label for="minutes">Minutes</label>
+                    <div class="input-row">
+                        <input
+                            id="minutes"
+                            name="minutes"
+                            type="number"
+                            min="0"
+                            step="1"
+                            placeholder="e.g. 525600"
+                            th:value="${minutesInput}"
+                            required
+                            autofocus>
+                        <button type="submit" class="btn-primary">Convert</button>
+                    </div>
+                </div>
+
+                <div class="presets" aria-label="Sample minute presets">
+                    <button type="button" class="preset-btn" data-minutes="1440">1 Day (1,440)</button>
+                    <button type="button" class="preset-btn" data-minutes="43200">1 Month (43,200)</button>
+                    <button type="button" class="preset-btn" data-minutes="525600">1 Year (525,600)</button>
+                    <button type="button" class="preset-btn" data-minutes="1000000">1,000,000 mins</button>
+                </div>
+            </form>
+
+            <div class="alert-error" th:if="${error}" role="alert" th:text="${error}">
+                Invalid input.
+            </div>
+
+            <div class="result-panel" th:if="${result}">
+                <div class="result-summary">
+                    <div class="result-summary-label">Converted Duration</div>
+                    <div class="result-summary-text" th:text="${result.formatted}">0 YEARS 0 MONTHS 0 DAYS</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" th:text="${result.years}">0</div>
+                        <div class="stat-label">Years</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" th:text="${result.months}">0</div>
+                        <div class="stat-label">Months</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" th:text="${result.days}">0</div>
+                        <div class="stat-label">Days</div>
+                    </div>
+                </div>
+
+                <div class="meta-details">
+                    <span>Total days: <strong th:text="${result.totalDays}">0</strong></span>
+                    <span>
+                        Remainder:
+                        <strong th:text="${result.remainingHours + 'h ' + result.remainingMinutes + 'm'}">0h 0m</strong>
+                    </span>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <span>REST API: <code>GET /api/convert?minutes=525600</code></span>
+                <span>JSON POST: <code>POST /api/convert</code> with <code>{"minutes": 525600}</code></span>
+            </footer>
+        </section>
+    </main>
+</div>
+
+<script>
+    document.querySelectorAll('.preset-btn').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var input = document.getElementById('minutes');
+            input.value = button.getAttribute('data-minutes');
+            input.form.submit();
+        });
+    });
+</script>
+</body>
+</html>

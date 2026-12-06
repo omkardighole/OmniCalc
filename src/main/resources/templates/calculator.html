@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${calculatorType.displayName} + ' — Universal Converter'">Calculator</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-shell">
+    <nav class="navbar">
+        <a class="brand" th:href="@{/}">Universal Converter</a>
+        <div class="nav-links">
+            <a th:href="@{/}">All Categories</a>
+            <a class="active" th:href="@{/#calculatorsSection}">Calculators</a>
+            <a th:href="@{/file-studio}">📁 File Studio</a>
+            <a th:href="@{/ai}">✨ Omni AI</a>
+            <button type="button" id="themeToggle" class="theme-toggle-btn" title="Toggle light/dark theme">🌙</button>
+        </div>
+    </nav>
+
+    <main class="container narrow">
+        <section class="card" th:attr="data-category-slug=${calculatorType.slug},data-category-name=${calculatorType.displayName},data-item-url=@{/calculator/{s}(s=${calculatorType.slug})}">
+            <header class="header">
+                <a class="back-link" th:href="@{/}">&larr; Back to Home</a>
+                <div class="title-row">
+                    <span class="category-icon-lg" th:text="${calculatorType.icon}">🏦</span>
+                    <div>
+                        <h1 th:text="${calculatorType.displayName}">Calculator</h1>
+                        <p class="subtitle" th:text="${calculatorType.description}">Description</p>
+                    </div>
+                </div>
+            </header>
+
+            <form id="calculatorForm"
+                  th:action="@{/calculator/{slug}(slug=${calculatorType.slug})}"
+                  th:object="${calculatorRequest}"
+                  method="post"
+                  novalidate>
+
+                <!-- 1 & 2: EMI & SIP -->
+                <div th:if="${calculatorType.name() == 'EMI' or calculatorType.name() == 'SIP'}">
+                    <div class="form-group">
+                        <label for="principal" th:text="${calculatorType.name() == 'EMI' ? 'Loan Amount' : 'Monthly Investment'}">Amount</label>
+                        <input id="principal" th:field="*{principal}" type="text" placeholder="e.g. 500000" autofocus>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="annualRate" th:text="${calculatorType.name() == 'EMI' ? 'Annual Interest Rate (%)' : 'Expected Annual Return (%)'}">Rate</label>
+                            <input id="annualRate" th:field="*{annualRate}" type="text" placeholder="e.g. 8.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="tenure">Tenure / Duration</label>
+                            <div class="input-row">
+                                <input id="tenure" th:field="*{tenure}" type="text" placeholder="e.g. 10">
+                                <select th:field="*{tenureUnit}" aria-label="Tenure unit" style="max-width: 130px;">
+                                    <option value="YEARS">Years</option>
+                                    <option value="MONTHS">Months</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3: GST -->
+                <div th:if="${calculatorType.name() == 'GST'}">
+                    <div class="form-group">
+                        <label for="amount">Amount</label>
+                        <input id="amount" th:field="*{amount}" type="text" placeholder="e.g. 1000" autofocus>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="gstRate">GST Rate (%)</label>
+                            <select id="gstRate" th:field="*{gstRate}">
+                                <option value="0">0%</option>
+                                <option value="5">5%</option>
+                                <option value="12">12%</option>
+                                <option value="18">18%</option>
+                                <option value="28">28%</option>
+                                <option value="CUSTOM">Custom (%)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="customGstGroup" hidden>
+                            <label for="customGstRate">Custom GST Rate (%)</label>
+                            <input id="customGstRate" th:field="*{customGstRate}" type="text" placeholder="e.g. 14.5">
+                        </div>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="gstType">Calculation Type</label>
+                            <select id="gstType" th:field="*{gstType}">
+                                <option value="EXCLUSIVE">GST Exclusive (Add GST)</option>
+                                <option value="INCLUSIVE">GST Inclusive (Extract GST)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="transactionType">Transaction Type</label>
+                            <select id="transactionType" th:field="*{transactionType}">
+                                <option value="INTRA_STATE">Intra-State (CGST + SGST)</option>
+                                <option value="INTER_STATE">Inter-State (IGST)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4: Discount -->
+                <div th:if="${calculatorType.name() == 'DISCOUNT'}">
+                    <div class="form-group">
+                        <label for="originalPrice">Original Price</label>
+                        <input id="originalPrice" th:field="*{originalPrice}" type="text" placeholder="e.g. 2000" autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="discountRates">Discount Percentage(s) — separate multiple discounts with commas</label>
+                        <input id="discountRates" th:field="*{discountRates}" type="text" placeholder="e.g. 20 or 20, 10">
+                    </div>
+                </div>
+
+                <!-- 5: Age -->
+                <div th:if="${calculatorType.name() == 'AGE'}">
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="startDate">Date of Birth</label>
+                            <input id="startDate" th:field="*{startDate}" type="date">
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">Calculate Age As Of</label>
+                            <input id="endDate" th:field="*{endDate}" type="date">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6: Date -->
+                <div th:if="${calculatorType.name() == 'DATE'}">
+                    <div class="form-group">
+                        <label for="dateOperation">Operation</label>
+                        <select id="dateOperation" th:field="*{dateOperation}">
+                            <option value="DIFF">Difference Between Two Dates</option>
+                            <option value="ADD">Add Years / Months / Days</option>
+                            <option value="SUBTRACT">Subtract Years / Months / Days</option>
+                        </select>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="dateStart">Start Date</label>
+                            <input id="dateStart" th:field="*{startDate}" type="date">
+                        </div>
+                        <div class="form-group" id="dateEndGroup">
+                            <label for="dateEnd">End Date</label>
+                            <input id="dateEnd" th:field="*{endDate}" type="date">
+                        </div>
+                    </div>
+                    <div class="settings-grid" id="dateShiftGroup" hidden>
+                        <div class="form-group">
+                            <label for="addYears">Years</label>
+                            <input id="addYears" th:field="*{addYears}" type="number" min="0" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="addMonths">Months</label>
+                            <input id="addMonths" th:field="*{addMonths}" type="number" min="0" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="addDays">Days</label>
+                            <input id="addDays" th:field="*{addDays}" type="number" min="0" step="1">
+                        </div>
+                    </div>
+                    <label class="checkbox-row" id="weekendToggleGroup">
+                        <input type="checkbox" th:field="*{excludeWeekends}">
+                        <span>Exclude weekends (count working days Mon–Fri)</span>
+                    </label>
+                </div>
+
+                <!-- 7: BMI -->
+                <div th:if="${calculatorType.name() == 'BMI'}">
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="heightUnit">Height Unit</label>
+                            <select id="heightUnit" th:field="*{heightUnit}">
+                                <option value="CM">Centimeters (cm)</option>
+                                <option value="FT_IN">Feet &amp; Inches (ft/in)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="weightUnit">Weight Unit</label>
+                            <select id="weightUnit" th:field="*{weightUnit}">
+                                <option value="KG">Kilograms (kg)</option>
+                                <option value="LB">Pounds (lb)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="heightPrimary" id="heightPrimaryLabel">Height (cm)</label>
+                            <div class="input-row">
+                                <input id="heightPrimary" th:field="*{heightPrimary}" type="text" placeholder="e.g. 175">
+                                <input id="heightInches" th:field="*{heightInches}" type="text" placeholder="in" style="max-width: 90px;" hidden>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="weightValue">Weight</label>
+                            <input id="weightValue" th:field="*{weightValue}" type="text" placeholder="e.g. 70">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8: Electricity -->
+                <div th:if="${calculatorType.name() == 'ELECTRICITY'}">
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="tariffPerKwh">Electricity Tariff (per kWh)</label>
+                            <input id="tariffPerKwh" th:field="*{tariffPerKwh}" type="text" placeholder="e.g. 8.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="billingDays">Number of Days</label>
+                            <input id="billingDays" th:field="*{billingDays}" type="number" min="1" step="1">
+                        </div>
+                    </div>
+
+                    <div class="appliance-header">
+                        <label>Appliances</label>
+                        <button type="button" id="addApplianceBtn" class="btn-secondary">+ Add Appliance</button>
+                    </div>
+                    <div id="applianceRows" class="appliance-list">
+                        <div class="appliance-row" th:each="app, iter : *{appliances}">
+                            <input type="text" th:field="*{appliances[__${iter.index}__].name}" placeholder="Appliance name">
+                            <input type="text" th:field="*{appliances[__${iter.index}__].power}" placeholder="Power">
+                            <select th:field="*{appliances[__${iter.index}__].powerUnit}" aria-label="Power unit">
+                                <option value="W">W</option>
+                                <option value="KW">kW</option>
+                            </select>
+                            <input type="text" th:field="*{appliances[__${iter.index}__].hoursPerDay}" placeholder="Hrs/day">
+                            <button type="button" class="btn-secondary remove-appliance-btn" title="Remove row">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Common Accuracy & Reliability Settings -->
+                <details class="settings-panel" th:if="${calculatorType.name() != 'AGE' and calculatorType.name() != 'DATE'}">
+                    <summary>Accuracy, Precision &amp; Notation Settings</summary>
+                    <div class="settings-grid">
+                        <div class="form-group">
+                            <label for="calcPrecision">Decimal Precision</label>
+                            <select id="calcPrecision" th:field="*{precision}">
+                                <option value="2">2 decimal places</option>
+                                <option value="4">4 decimal places</option>
+                                <option value="6">6 decimal places</option>
+                                <option value="8">8 decimal places</option>
+                                <option value="10">10 decimal places</option>
+                                <option value="AUTO">Automatic</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="calcRounding">Rounding Mode</label>
+                            <select id="calcRounding" th:field="*{roundingMode}">
+                                <option th:each="rm : ${roundingModes}"
+                                        th:value="${rm.code}"
+                                        th:text="${rm.label}">HALF_UP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="calcNotation">Number Notation</label>
+                            <select id="calcNotation" th:field="*{notation}">
+                                <option value="STANDARD">Standard</option>
+                                <option value="SCIENTIFIC">Scientific (E)</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="action-row">
+                    <button type="submit" class="btn-primary">Calculate</button>
+                    <a class="btn-secondary" th:href="@{/calculator/{slug}(slug=${calculatorType.slug})}">Reset</a>
+                </div>
+            </form>
+
+            <div class="alert-error" th:if="${error}" role="alert" th:text="${error}">
+                Validation error message.
+            </div>
+
+            <div class="result-panel" th:if="${result}">
+                <div class="result-summary">
+                    <div class="result-summary-label" th:text="${result.primaryLabel}">Result</div>
+                    <div class="result-summary-text" th:text="${result.primaryValue}">0</div>
+                </div>
+
+                <div class="metrics-grid" th:if="${result.metrics != null and !result.metrics.isEmpty()}">
+                    <div class="stat-box" th:each="m : ${result.metrics}">
+                        <div class="stat-value-sm" th:text="${m.value}">0</div>
+                        <div class="stat-label" th:text="${m.label}">Metric</div>
+                    </div>
+                </div>
+
+                <div class="chart-card" th:if="${result.chartData != null}">
+                    <h3 class="chart-title" th:text="${result.chartData.title}">Chart</h3>
+                    <canvas id="calculatorChart" width="560" height="240"></canvas>
+                    <div id="chartLegend" class="chart-legend"></div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula-row" th:if="${result.formula != null and !result.formula.isEmpty()}">
+                        <span class="formula-label">Formula:</span>
+                        <code th:text="${result.formula}">Formula</code>
+                    </div>
+                    <div class="formula-row" th:if="${result.calculationSteps != null and !result.calculationSteps.isEmpty()}">
+                        <span class="formula-label">Calculation:</span>
+                        <span th:text="${result.calculationSteps}">Steps</span>
+                    </div>
+                </div>
+
+                <p class="result-note" th:if="${result.disclaimer != null and !result.disclaimer.isEmpty()}" th:text="${result.disclaimer}"></p>
+
+                <div class="table-wrapper" th:if="${result.tableRows != null and !result.tableRows.isEmpty()}">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th th:each="h : ${result.tableHeaders}" th:text="${h}">Header</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${result.tableRows}">
+                            <td th:each="cell : ${row}" th:text="${cell}">Cell</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/omni-ai :: widget}"></div>
+<script th:if="${result != null and result.chartData != null}" th:inline="javascript">
+    window.__calcChartData = /*[[${result.chartData}]]*/ null;
+</script>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

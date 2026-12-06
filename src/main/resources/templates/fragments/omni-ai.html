@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="widget" class="omni-widget-root">
+    <button
+        type="button"
+        id="omniFab"
+        class="omni-fab"
+        aria-label="Open Omni AI Assistant"
+        title="Ask Omni AI">
+        <span>✨ Omni AI</span>
+    </button>
+
+    <section id="omniDrawer" class="omni-drawer" hidden aria-label="Omni AI Assistant">
+        <header class="omni-drawer-header">
+            <div class="omni-title-group">
+                <span class="omni-avatar">✨</span>
+                <div>
+                    <h2>Omni AI</h2>
+                    <span class="omni-subtitle">Converter &amp; Calculator Assistant</span>
+                </div>
+            </div>
+            <div class="omni-header-actions">
+                <a class="omni-icon-btn" th:href="@{/ai}" title="Open Full Page">⤢</a>
+                <button type="button" class="omni-icon-btn omni-clear-btn" title="Clear chat">🗑️</button>
+                <button type="button" id="omniCloseBtn" class="omni-icon-btn" title="Close">✕</button>
+            </div>
+        </header>
+
+        <div class="omni-messages" data-chat-feed="drawer"></div>
+
+        <div class="omni-suggestions" data-chat-suggestions="drawer"></div>
+
+        <form class="omni-input-form" data-chat-form="drawer">
+            <input
+                type="text"
+                class="omni-input"
+                placeholder="Ask Omni AI to convert or calculate..."
+                maxlength="1000"
+                autocomplete="off"
+                required>
+            <button type="submit" class="btn-primary omni-send-btn">Send</button>
+        </form>
+    </section>
+</div>
+</body>
+</html>

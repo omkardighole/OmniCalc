@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${category.displayName} + ' — Universal Converter'">Converter</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="page-shell">
+    <nav class="navbar">
+        <a class="brand" th:href="@{/}">Universal Converter</a>
+        <div class="nav-links">
+            <a th:href="@{/}">All Categories</a>
+            <a th:href="@{/#calculatorsSection}">Calculators</a>
+            <a th:href="@{/file-studio}">📁 File Studio</a>
+            <a th:href="@{/ai}">✨ Omni AI</a>
+            <button type="button" id="themeToggle" class="theme-toggle-btn" title="Toggle light/dark theme">🌙</button>
+        </div>
+    </nav>
+
+    <main class="container narrow">
+        <section class="card" th:attr="data-category-slug=${category.slug},data-category-name=${category.displayName},data-item-url=@{/converter/{s}(s=${category.slug})}">
+            <header class="header">
+                <a class="back-link" th:href="@{/}">&larr; Back to Home</a>
+                <div class="title-row">
+                    <span class="category-icon-lg" th:text="${category.icon}">⏱️</span>
+                    <div>
+                        <h1 th:text="${category.displayName}">Category</h1>
+                        <p class="subtitle" th:text="${category.description}">Description</p>
+                    </div>
+                </div>
+            </header>
+
+            <form id="converterForm"
+                  th:action="@{/converter/{slug}(slug=${category.slug})}"
+                  th:object="${conversionRequest}"
+                  method="post"
+                  novalidate>
+                <div class="form-group">
+                    <label for="inputValue" id="primaryInputLabel">Value to Convert</label>
+                    <input
+                        id="inputValue"
+                        th:field="*{value}"
+                        type="text"
+                        placeholder="Enter value..."
+                        autofocus>
+                </div>
+
+                <div class="form-group" id="secondaryInputGroup" hidden>
+                    <label for="secondaryValue" id="secondaryInputLabel">Second Value</label>
+                    <input
+                        id="secondaryValue"
+                        th:field="*{secondaryValue}"
+                        type="text"
+                        placeholder="Enter second value...">
+                </div>
+
+                <div class="unit-selectors">
+                    <div class="form-group">
+                        <label for="sourceUnit">From Unit</label>
+                        <select id="sourceUnit" th:field="*{sourceUnit}">
+                            <option th:each="unit : ${units}"
+                                    th:value="${unit.code}"
+                                    th:text="${unit.label}">Unit</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="swapBtn" class="btn-secondary swap-btn" title="Swap units" aria-label="Swap units">
+                        ⇄ Swap
+                    </button>
+
+                    <div class="form-group">
+                        <label for="targetUnit">To Unit</label>
+                        <select id="targetUnit" th:field="*{targetUnit}">
+                            <option th:each="unit : ${units}"
+                                    th:value="${unit.code}"
+                                    th:text="${unit.label}">Unit</option>
+                        </select>
+                    </div>
+                </div>
+
+                <details class="settings-panel">
+                    <summary>Accuracy, Precision &amp; Notation Settings</summary>
+                    <div class="settings-grid">
+                        <div class="form-group">
+                            <label for="precision">Decimal Precision</label>
+                            <select id="precision" th:field="*{precision}">
+                                <option value="AUTO">Automatic</option>
+                                <option value="2">2 decimal places</option>
+                                <option value="4">4 decimal places</option>
+                                <option value="6">6 decimal places</option>
+                                <option value="8">8 decimal places</option>
+                                <option value="10">10 decimal places</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="roundingMode">Rounding Mode</label>
+                            <select id="roundingMode" th:field="*{roundingMode}">
+                                <option th:each="rm : ${roundingModes}"
+                                        th:value="${rm.code}"
+                                        th:text="${rm.label}">HALF_UP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="notation">Number Notation</label>
+                            <select id="notation" th:field="*{notation}">
+                                <option value="STANDARD">Standard</option>
+                                <option value="SCIENTIFIC">Scientific (E)</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="action-row">
+                    <button type="submit" class="btn-primary">Convert</button>
+                    <button type="button" id="clearBtn" class="btn-secondary">Clear</button>
+                    <label class="auto-convert-toggle">
+                        <input type="checkbox" id="autoConvertToggle" checked>
+                        <span>Auto-convert</span>
+                    </label>
+                </div>
+            </form>
+
+            <div class="alert-error" th:if="${error}" role="alert" th:text="${error}">
+                Validation error message.
+            </div>
+
+            <div class="result-panel" th:if="${result}">
+                <div class="result-summary">
+                    <div class="result-summary-label">Result</div>
+                    <div class="result-summary-text" th:text="${result.formattedResult}">0</div>
+                </div>
+
+                <div class="formula-box" th:if="${(result.formula != null and !result.formula.isEmpty()) or (result.calculationSteps != null and !result.calculationSteps.isEmpty())}">
+                    <div class="formula-row" th:if="${result.formula != null and !result.formula.isEmpty()}">
+                        <span class="formula-label">Formula:</span>
+                        <code th:text="${result.formula}">Formula</code>
+                    </div>
+                    <div class="formula-row" th:if="${result.factorDisplay != null and !result.factorDisplay.isEmpty()}">
+                        <span class="formula-label">Factor:</span>
+                        <span th:text="${result.factorDisplay}">1</span>
+                    </div>
+                    <div class="formula-row" th:if="${result.calculationSteps != null and !result.calculationSteps.isEmpty()}">
+                        <span class="formula-label">Calculation:</span>
+                        <span th:text="${result.calculationSteps}">Steps</span>
+                    </div>
+                </div>
+
+                <p class="result-note" th:if="${result.note != null and !result.note.isEmpty()}" th:text="${result.note}"></p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/omni-ai :: widget}"></div>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>
